@@ -362,3 +362,35 @@ After A7 failed T2 I read the English tasks the test run lost, found four mechan
 Because the tasks were chosen by looking at test results, **the fixes are validated on dev only** and nothing about
 the test split is re-claimed. T2 remains "not met" in the record. Any statement that the English cost is gone
 needs a new pre-registered test-split run with fresh English tasks; none is scheduled.
+
+## A9. Fresh English check of the A8 fixes (written 2026-11-09, before any run)
+
+**Why.** A7's T2 failed and A8 fixed four mechanisms using dev results, after reading test-split losses. The fixes
+have not been tested on English tasks nobody has looked at. This amendment fixes the test before it is run.
+
+**Data.** `harness/fresh/bfcl_en_fresh.jsonl`: 150 Gorilla BFCL v4 live tasks (50 simple, 50 multiple, 8 parallel,
+12 parallel-multiple, 30 irrelevance) drawn by a seeded random sample (`harness.importers.bfcl_fresh`, seed
+20261109) from tasks in neither dev nor test (0 overlap, checked). Functions and ground truth are BFCL v4's. The
+sample was generated without printing a prompt, and **no one reads these tasks before the run**.
+
+**Run.** Qwen3.5-4B (no-think), Granite 4.0 micro, Ministral 3 3B, Q4_K_M; arms `off`, `annotate`, `both` through
+the gateway (`canon.ref_date: 2026-10-24`), 4 seeds, temperature 0.7, `scripts/run_fresh.sh`, at the commit that
+merges this amendment (recorded in `harness/reports/fresh-commit.txt`). Analysis: `scripts/analyze_fresh.py`,
+paired bootstrap over tasks, 10,000 resamples, 95% CI.
+
+**Rules.**
+- **E1 (primary).** For each task take the mean over the three models of (mode pass^4 minus `off` pass^4). E1 is
+  **met** for a mode if the lower bound of the 95% CI of that per-task mean is >= -3 points. Reported separately
+  for `annotate` and `both`.
+- **E2.** Per-model mode minus `off` with CIs, reported either way (descriptive).
+- **E3.** Wrong-value rate and `both` flag rate per model, and the rate of wrongly calling a tool on irrelevance
+  tasks, reported either way.
+
+**My expectation (so it can be wrong).** `annotate` point estimate within about +-2 points; `both` between -3 and 0.
+With 150 tasks pooled over three models the CI half-width should be roughly 3 to 5 points, so I expect the lower
+bound to land near -4 to -6 and E1 **not** to be met even if the true cost is near zero. If so, that is the
+honest result: the data cannot certify "no cost" at this size, and the claim stays "small and not distinguishable
+from zero".
+
+**After the run.** This set is spent once opened: any later code change needs a new fresh sample. Reading the
+tasks the modes lost, for diagnosis, is allowed after the numbers are recorded and is labelled post-hoc.
