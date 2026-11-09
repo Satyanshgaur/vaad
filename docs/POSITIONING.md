@@ -37,7 +37,7 @@ payment amount, a missed appointment, a wrong delivery date.
 ## Who it is for, in order
 
 1. **Builders of Hindi voice/chat agents on Pipecat or LiveKit** (self-serve, open source). They hit this problem
-   first and can adopt a plugin in an afternoon. Install: `pip install "vaad[pipecat]"`.
+   first and can adopt a plugin in an afternoon. Install: `pip install "vaad[pipecat]"` or `"vaad[livekit]"`.
 2. **Teams where a wrong value costs money**: collections and payment reminders, e-commerce and logistics
    (COD amount, delivery date), appointment booking. They buy the read-back line and the audit trail.
 3. **Platforms** as an integration partner or an evaluation of their own pipeline.
@@ -45,7 +45,7 @@ payment amount, a missed appointment, a wrong delivery date.
 ## What ships now
 
 `inspect_turn` (what to use, confirm or ask), `readback` (the Hinglish confirmation line with Indian digit
-grouping), `vaad guard "<text>"`, the Pipecat processor `vaad.integrations.pipecat.VaadValueGuard`
+grouping), `vaad guard "<text>"`, the Pipecat processor `vaad.integrations.pipecat.VaadValueGuard`, the LiveKit mixin `vaad.integrations.livekit.VaadValueGuard`
 (`hint` or `ask` mode), the gateway, the parsers, and the benchmark numbers above.
 
 ## What we cannot yet say

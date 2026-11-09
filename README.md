@@ -4,7 +4,7 @@
 wrong amount, time or date execute silently: it is sure, or it asks.** It parses spoken-form values ("dedh
 hazaar" = 1500, "saade aath baje", lakh/crore, quantities, phone numbers, tense-aware "kal"), with a span, a
 calibrated confidence and an audit trail, and works as a library, a CLI, a Pipecat processor
-(`pip install "vaad[pipecat]"`) or an OpenAI-compatible gateway. See [docs/POSITIONING.md](docs/POSITIONING.md).
+(`pip install "vaad[pipecat]"`), a LiveKit Agents mixin (`pip install "vaad[livekit]"`) or an OpenAI-compatible gateway. See [docs/POSITIONING.md](docs/POSITIONING.md).
 
 ```sh
 vaad guard "kal saade aath baje dedh lakh rupaye bhej do" --ref-date 2026-11-09
