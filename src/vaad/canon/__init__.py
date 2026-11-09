@@ -23,6 +23,14 @@ from vaad.canon.units import convert, find_quantities
 from vaad.types import Canonicalized
 
 _DIGITS_ONLY = re.compile(r"^[\s0-9०-९,.:/\-]+$")  # noqa: RUF001
+_YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
+_WORD = re.compile(r"[^\W\d_]+")
+# A span made only of these needs no help: the model reads English fine.
+_ENGLISH_ONLY = frozenset({
+    "today", "tonight", "tonite", "tomorrow", "tmrw", "yesterday", "am", "pm", "noon", "midnight",
+    "morning", "afternoon", "evening", "night", "hour", "hours", "minute", "minutes", "min", "mins",
+    "second", "seconds", "day", "days", "week", "weeks", "month", "months",
+})  # fmt: skip
 _KIND_HINTS = (
     ("phone", ("phone", "mobile", "10-digit", "10 digit", "msisdn")),
     ("time", ("hh:mm", "24-hour", "time of")),
@@ -98,6 +106,11 @@ def _same(kind: str, raw: Any, candidate: Any) -> bool:
     return str(raw).strip() == str(candidate).strip()
 
 
+def _month_day(value: Any) -> str | None:
+    match = re.fullmatch(r"\d{4}-(\d{2}-\d{2})", str(value).strip())
+    return match.group(1) if match else None
+
+
 def _span(c: Canonicalized) -> tuple[int, int] | None:
     return (c.source.start, c.source.end) if c.source is not None else None
 
@@ -122,20 +135,43 @@ def check_argument(
         return ArgCheck("ambiguous", raw, 0.5, f"the turn has several {kind} values", kind)
     if best.confidence < 0.6:
         return ArgCheck("ambiguous", best.value, best.confidence, best.reason, kind, _span(best))
+    if (
+        kind == "date"
+        and "year assumed" in best.reason
+        and _month_day(raw) == _month_day(best.value)
+    ):
+        # the turn named no year; ours is a guess, so the model's year (often from the system
+        # prompt's "today is ...") is not ours to overwrite
+        return ArgCheck("agree", raw, best.confidence, best.reason, kind, _span(best))
     reason = f"turn says {best.value}; {best.reason}"
     return ArgCheck("repair", best.value, best.confidence, reason, kind, _span(best))
 
 
+def _english_only(span: str) -> bool:
+    words = _WORD.findall(span.lower())
+    return bool(words) and all(w in _ENGLISH_ONLY for w in words)
+
+
 def annotate_turn(turn: str, ref_date: date) -> str:
-    """Append ``[=value]`` after each spoken-form number, time or date the parsers are sure of."""
+    """Append ``[=value]`` after each spoken-form number, time or date the parsers are sure of.
+
+    Left alone: plain-English spans ("today", "9 pm"), and relative days in a turn that states its
+    own dated anchor ("today is Monday April 25th 2023"), where our reference date would
+    contradict the user's.
+    """
+    stated_anchor = bool(_YEAR.search(turn))
     inserts: list[tuple[int, str]] = []
     covered: list[tuple[int, int]] = []  # times and dates own their numbers ("saade nau baje")
     for t in find_times(turn):
-        if t.confidence >= 0.9 and not _DIGITS_ONLY.match(turn[t.start : t.end]):
+        span = turn[t.start : t.end]
+        if t.confidence >= 0.9 and not _DIGITS_ONLY.match(span) and not _english_only(span):
             inserts.append((t.end, f" [={t.value}]"))
         covered.append((t.start, t.end))
     for d in find_dates(turn, ref_date):
-        if d.confidence >= 0.9 and not _DIGITS_ONLY.match(turn[d.start : d.end]):
+        span = turn[d.start : d.end]
+        relative = not any(c.isdigit() for c in span)
+        skip = _english_only(span) or (stated_anchor and relative)
+        if d.confidence >= 0.9 and not _DIGITS_ONLY.match(span) and not skip:
             inserts.append((d.end, f" [={d.value}]"))
         covered.append((d.start, d.end))
     for m in find_numbers(turn):

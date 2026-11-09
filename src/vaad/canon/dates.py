@@ -157,12 +157,14 @@ def _number_before(
     for m in find_numbers(text[:boundary]):
         if m.end <= cutoff and 1 <= float(m.value) <= 31 and float(m.value) == int(m.value):
             gap = text[m.end : boundary].strip().lower()
-            if gap in ("", "ko", "ka", "को", "का", "th", "st", "nd", "rd", "tarikh", "तारीख"):
+            if gap in ("ko", "ka", "को", "का", "tarikh", "तारीख") or _ORDINAL_GAP.fullmatch(gap):
                 return int(m.value), m.start, m.end
     return None
 
 
 def _find_year(tokens: list[Token], after: int) -> tuple[int, int] | None:
+    if after < len(tokens) and tokens[after].norm in ("st", "nd", "rd", "th"):
+        after += 1  # "April 5th 2023": the suffix sits between the day and the year
     if (
         after < len(tokens)
         and tokens[after].kind == "digits"
@@ -170,6 +172,9 @@ def _find_year(tokens: list[Token], after: int) -> tuple[int, int] | None:
     ):
         return int(tokens[after].text), after
     return None
+
+
+_ORDINAL_GAP = re.compile(r"(?:st|nd|rd|th)?(?:\s*of)?")  # "20", "20th", "20th of", "20 of"
 
 
 # --- finders -------------------------------------------------------------------------------

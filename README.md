@@ -11,6 +11,20 @@ vaad guard "kal saade aath baje dedh lakh rupaye bhej do" --ref-date 2026-11-09
 # use: amount 150000   confirm: "₹1,50,000, sahi hai?"   ask: "'saade aath baje': subah ya shaam?"
 ```
 
+Live demo against a local model (Qwen3.5-4B, synthetic requests; `python examples/demo_payment.py`,
+[transcript](docs/demo/payment_demo_qwen3.5-4b.txt)):
+
+```text
+User: 9876501234 pe paanch sau rupaye bhej do
+  without vaad: send_money(amount_inr=50000)      <- wrong in 4 of 4 runs
+  with vaad:    "₹500, sahi hai?"
+User: 98123 45670 ko dedh hazaar transfer kar do
+  without vaad: send_money(amount_inr=1000)       <- wrong in 4 of 4 runs
+  with vaad:    "1,500, sahi hai?"
+```
+
+This compares the bare model with the guard's output; it is not an end-to-end run of the guard in front of the model.
+
 ```python
 from datetime import date
 from vaad.canon import annotate_turn

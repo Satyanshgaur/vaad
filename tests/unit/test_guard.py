@@ -34,3 +34,13 @@ def test_a_time_without_part_of_day_is_asked_and_never_guessed() -> None:
 def test_text_without_values_has_nothing_to_do() -> None:
     r = inspect_turn("namaste, kaise ho aap", REF)
     assert r.findings == [] and r.question is None and r.annotated == "namaste, kaise ho aap"
+
+
+@pytest.mark.unit
+def test_a_bare_spoken_number_is_read_back_but_small_ones_and_quantities_are_not() -> None:
+    report = inspect_turn("9812345670 ko dedh hazaar bhej do", REF)
+    assert [readback(f) for f in report.confirm if f.kind == "number"] == ["1,500, sahi hai?"]
+    assert not [
+        f for f in inspect_turn("teen cheezein chahiye", REF).findings if f.kind == "number"
+    ]
+    assert not [f for f in inspect_turn("dedh kilo cheeni", REF).findings if f.kind == "number"]
