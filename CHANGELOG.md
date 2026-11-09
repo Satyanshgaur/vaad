@@ -10,6 +10,7 @@ All notable changes to this project are documented here. Versions follow SemVer.
 - "20th of July 2023" and "April 5th 2023" parse as full dates.
 
 ### Added
+- LiveKit Agents mixin `vaad.integrations.livekit.VaadValueGuard` (`pip install "vaad[livekit]"`), tested against livekit-agents 1.8.
 - The guard reads back bare spoken numbers of 100 or more ("dedh hazaar" -> "1,500, sahi hai?").
 - `examples/demo_payment.py`: with and without the guard, live against a local model.
 
