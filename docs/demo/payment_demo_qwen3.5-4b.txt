@@ -1,0 +1,24 @@
+
+User: 9876501234 pe paanch sau rupaye bhej do
+  without vaad: {"send_money": {"recipient_phone": "9876501234", "amount_inr": 50000}}
+  without vaad: wrong in 4 of 4 runs
+  with vaad:    agent says: Number 9 8 7 6 5 0 1 2 3 4, sahi hai?
+  with vaad:    agent says: ₹500, sahi hai?
+
+User: 98123 45670 ko dedh hazaar transfer kar do
+  without vaad: {"send_money": {"recipient_phone": "9812345670", "amount_inr": 1000}}
+  without vaad: wrong in 4 of 4 runs
+  with vaad:    agent says: Number 9 8 1 2 3 4 5 6 7 0, sahi hai?
+  with vaad:    agent says: 1,500, sahi hai?
+
+User: 9123456780 ko saade teen sau de do
+  without vaad: {"send_money": {"recipient_phone": "9123456780", "amount_inr": 3000}}
+  without vaad: wrong in 4 of 4 runs
+  with vaad:    agent says: Number 9 1 2 3 4 5 6 7 8 0, sahi hai?
+  with vaad:    agent says: 350, sahi hai?
+
+User: order OD5532 parson deliver kar do, dedh kilo ka hai
+  without vaad: {"ship_order": {"order_id": "OD5532", "delivery_date": "2026-10-24", "weight_kg": 1.5}}
+  without vaad: wrong in 4 of 4 runs
+  with vaad:    date = 2026-10-26
+  with vaad:    quantity = 1.5 kg

@@ -354,3 +354,11 @@ reasons it is resumed with the same settings (`--resume`), as before.
 
 **A7 outcome (2026-11-06, RESULTS R21):** T1 met (3 of 3 models), T2 not met (English lower bounds -6.9 to
 -12.6 against -3), T3 not met (+7.3 [-1.8, +15.5] against +10; the wrong-value clause held), T4 met (0.14 ms).
+
+
+## A8. English regression: diagnosis, not a new test (2026-11-09)
+
+After A7 failed T2 I read the English tasks the test run lost, found four mechanisms (RESULTS R22) and fixed them.
+Because the tasks were chosen by looking at test results, **the fixes are validated on dev only** and nothing about
+the test split is re-claimed. T2 remains "not met" in the record. Any statement that the English cost is gone
+needs a new pre-registered test-split run with fresh English tasks; none is scheduled.

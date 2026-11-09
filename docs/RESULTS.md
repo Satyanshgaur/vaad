@@ -771,3 +771,38 @@ does nothing detectable, and on English it may cost a few points, which a larger
 to bound. The launch target of +10 points on pooled Hinglish was not met for Qwen because pooled Hinglish is mostly
 BFCL text where there is little to fix. The worked prompt alone does not help here. One system suspend occurred
 during the run; the runner resumed and all ten arms have 1004 trials.
+
+
+## R22. Diagnosing the English regression (dev only, 2026-11-09)
+
+A7's T2 failed on the test split. This is a post-hoc diagnosis, **not** a re-test: I read the English
+tasks the test run lost to find the mechanism, so the test split cannot confirm the fix. All numbers below
+are on the **dev** split (62 BFCL English tasks, 4 seeds, pass^1 mean), compared with the earlier H9 run.
+
+**Four causes, all in vaad, none in the models**
+1. `annotate` wrote `[=2026-10-24]` after "today" in turns that state their own anchor ("today is Monday April
+   25th 2023"), contradicting the user, and wrote `[=21:00]` after plain English "9 pm". Fix: skip plain-English
+   spans, and skip relative days when the turn contains a year.
+2. The verifier "repaired" a correct year to our assumed one ("April 3rd" with no year: model said 2023, we
+   overwrote it with 2026). Fix: when the turn names no year and month and day agree, agree.
+3. "20th of July 2023" was read as "20th" with an assumed month; "April 5th 2023" ignored its trailing year.
+   Fix: allow "of" and an ordinal suffix before the year.
+4. (Guard, not the benchmark) a spoken number with no currency word ("dedh hazaar") produced no finding. The guard
+   now reads back bare spoken numbers of 100 or more.
+
+**English, mode minus `off` (pass^1 points, dev, n = 248 trials)**
+
+| Model | `annotate` before | `annotate` after | `both` before | `both` after |
+|---|---|---|---|---|
+| Qwen3.5-4B | -1.6 | -0.8 | -4.8 | -2.8 |
+| Granite 4.0 micro | -1.2 | +1.2 | -3.6 | +0.8 |
+| Ministral 3 3B | -1.6 | -0.8 | -1.2 | -0.4 |
+
+Value-heavy `both` is unchanged (Qwen 87.0, Granite 84.4, Ministral 77.9; `off` 55.4 / 51.4 / 52.9), and its wrong-value
+rate stays 2 to 5% against 29 to 36% for `off`. `annotate` was measured in H11; the H11 `both` arms ran on partly fixed code and are superseded by H13
+(`scripts/run_h12.sh`, `scripts/run_h13.sh`).
+
+**Status.** The remaining English cost on dev is -2.8 to +0.8 points on 62 tasks, which cannot be told from zero.
+T2 stays "not met" in the record. The fix has not been scored on the test split; that needs a new pre-registered
+run (an amendment), and I have not started one. Known remaining over-ask: "parso tak bharni hai" asks which date,
+because "bharni hai" is not a future cue in the lexicon; it fails safe and is queued for lexicon review.

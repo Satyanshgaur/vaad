@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- `annotate` no longer writes into plain English ("today", "9 pm") or contradicts a date the turn states.
+- The verifier no longer overwrites the model's year when the turn names none.
+- "20th of July 2023" and "April 5th 2023" parse as full dates.
+
+### Added
+- The guard reads back bare spoken numbers of 100 or more ("dedh hazaar" -> "1,500, sahi hai?").
+- `examples/demo_payment.py`: with and without the guard, live against a local model.
+
 ## [1.0.0] - 2026-11-05
 
 First release: see docs/RELEASE_NOTES.md. Text only; audio is planned for v2.

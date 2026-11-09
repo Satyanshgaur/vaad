@@ -96,3 +96,30 @@ def test_canon_version_changes_with_the_lexicons() -> None:
     from vaad.canon.version import canon_version
 
     assert canon_version().startswith(__version__ + "+lex.")
+
+
+@pytest.mark.unit
+def test_annotate_leaves_plain_english_and_stated_anchors_alone() -> None:
+    assert annotate_turn("remind me to stretch at 6 pm", REF) == "remind me to stretch at 6 pm"
+    assert annotate_turn("any trains to Pune today?", REF) == "any trains to Pune today?"
+    stated = "rain forecast for tomorrow? today is Friday March 3rd 2023"
+    assert "[=2026" not in annotate_turn(stated, REF)  # our reference date would contradict theirs
+    assert "[=2026-10-25]" in annotate_turn("kal subah bhej do", REF)
+
+
+@pytest.mark.unit
+def test_a_year_we_assumed_is_not_repaired_over_the_models() -> None:
+    got = check_argument("date", DELIVERY, "2023-04-03", "send it on April 3rd", REF)
+    assert got is not None and got.status == "agree"
+    wrong = check_argument("date", DELIVERY, "2026-05-03", "send it on April 3rd", REF)
+    assert wrong is not None and wrong.status == "repair"  # a different day is still repaired
+
+
+@pytest.mark.unit
+def test_english_dates_with_of_and_a_trailing_year() -> None:
+    from vaad.canon.dates import find_dates
+
+    of = find_dates("the show is on the 9th of June 2024", REF)
+    assert [(d.value, d.confidence) for d in of] == [("2024-06-09", 0.95)]
+    trailing = find_dates("from May 2nd to May 4th 2025", REF)
+    assert trailing[-1].value == "2025-05-04" and trailing[-1].confidence == 0.95

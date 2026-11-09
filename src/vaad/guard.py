@@ -15,17 +15,19 @@ from datetime import date
 from vaad.canon import annotate_turn
 from vaad.canon.dates import find_dates
 from vaad.canon.money import find_amounts
+from vaad.canon.numbers import find_numbers
 from vaad.canon.phones import parse_phone
 from vaad.canon.times import find_durations, find_times
 from vaad.canon.units import find_quantities
 
 SURE = 0.9
-_HIGH_CONSEQUENCE = frozenset({"amount", "phone"})
+_HIGH_CONSEQUENCE = frozenset({"amount", "phone", "number"})
+_BARE_MIN = 100  # a spoken number below this is rarely the value that matters
 
 
 @dataclass(frozen=True, slots=True)
 class Finding:
-    kind: str  # amount | time | date | duration | quantity | phone
+    kind: str  # amount | time | date | duration | quantity | phone | number (no unit or currency)
     text: str  # the words in the turn (the caller's own text; do not log it if it is private)
     start: int
     end: int
@@ -78,6 +80,8 @@ def format_inr(value: int | float) -> str:
 
 def readback(f: Finding) -> str:
     """The confirmation line (Hinglish) for a sure, high-consequence value."""
+    if f.kind == "number":
+        return f"{format_inr(f.value)}, sahi hai?"  # type: ignore[arg-type]
     if f.kind == "amount":
         return f"₹{format_inr(f.value)}, sahi hai?"  # type: ignore[arg-type]
     if f.kind == "phone":
@@ -145,5 +149,11 @@ def inspect_turn(text: str, ref_date: date) -> TurnReport:
                 phone.reason,
             )
         )
+    for n in find_numbers(text):  # "dedh hazaar" with no rupaye: still a value worth reading back
+        covered = any(f.start < n.end and n.start < f.end for f in found)
+        span = text[n.start : n.end]
+        if covered or n.confidence < SURE or span.strip().isdigit() or float(n.value) < _BARE_MIN:
+            continue
+        found.append(Finding("number", span, n.start, n.end, n.value, n.confidence, n.reason))
     found.sort(key=lambda f: (f.start, f.end))
     return TurnReport(annotate_turn(text, ref_date), found)
