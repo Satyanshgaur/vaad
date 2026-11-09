@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ## [Unreleased]
 
+Fresh English check (RESULTS R23): `annotate` pooled -0.4 [-2.2, +1.1] (met); `both` -2.2 [-4.2, -0.4] (not met).
+
 ### Fixed
 - `annotate` no longer writes into plain English ("today", "9 pm") or contradicts a date the turn states.
 - The verifier no longer overwrites the model's year when the turn names none.

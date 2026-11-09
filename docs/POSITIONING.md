@@ -53,13 +53,14 @@ grouping), `vaad guard "<text>"`, the Pipecat processor `vaad.integrations.pipec
 - **ASR output is untested** (v2, needs audio). We say "works on the transcript text".
 - **Larger models are untested.** If a hosted 70B model has no spoken-value gap, the market is small or on-prem
   models and non-LLM pipelines; we must measure it.
-- **English cost:** pooled English may drop a few points (R21, T2 not met). It must be diagnosed before we call the
-  guard free to add.
+- **English cost:** `annotate` costs nothing detectable in English (fresh set, pooled -0.4 [-2.2, +1.1], R23). `both`
+  costs about 2 points (pooled -2.2 [-4.2, -0.4]), mostly from the guard asking on English times and dates. A language
+  gate is the fix and is not built; until then the guard is "free to add" only in `annotate` mode.
 - No customer has used it. The first proof is a design partner's before/after.
 
 ## Next 30 days (no recordings needed)
 
-1. Diagnose and fix the English regression; then re-state it.
+1. Build the language gate for verify/ask and test it on a new fresh English sample (diagnosis done, R22-R23).
 2. Measure one 7-9B local model for the "do bigger models need it?" question.
 3. A visible demo: a Hindi payment where the unguarded agent wires the wrong amount and the guarded one confirms.
 4. Offer the Pipecat plugin to three Indian voice-agent builders for a measured before/after.
