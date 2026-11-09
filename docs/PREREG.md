@@ -394,3 +394,7 @@ from zero".
 
 **After the run.** This set is spent once opened: any later code change needs a new fresh sample. Reading the
 tasks the modes lost, for diagnosis, is allowed after the numbers are recorded and is labelled post-hoc.
+
+**A9 outcome (2026-11-09, RESULTS R23):** E1 met for `annotate` (pooled -0.4 [-2.2, +1.1]); E1 not met for `both`
+(pooled -2.2 [-4.2, -0.4]). My expectation for `annotate` was too pessimistic; for `both` it held. The fresh set is
+spent.

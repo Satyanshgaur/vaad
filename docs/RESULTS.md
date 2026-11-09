@@ -806,3 +806,34 @@ rate stays 2 to 5% against 29 to 36% for `off`. `annotate` was measured in H11; 
 T2 stays "not met" in the record. The fix has not been scored on the test split; that needs a new pre-registered
 run (an amendment), and I have not started one. Known remaining over-ask: "parso tak bharni hai" asks which date,
 because "bharni hai" is not a future cue in the lexicon; it fails safe and is queued for lexicon review.
+
+
+## R23. The fresh English check (A9, 2026-11-09)
+
+150 random BFCL v4 live tasks in neither dev nor test (120 that should call a tool, 30 irrelevance), 3 models x 3
+arms x 4 seeds at commit edce88f, run once under the pre-registered rules (PREREG A9). Nobody read the tasks before
+the run. Mode minus `off`, pass^4 points, paired bootstrap 95% CI:
+
+| arm | Qwen3.5-4B | Granite 4.0 micro | Ministral 3 3B | **pooled E1** |
+|---|---|---|---|---|
+| `annotate` | +0.0 [-2.7, +2.7] | -2.0 [-5.3, +0.7] | +0.7 [-1.3, +2.7] | **-0.4 [-2.2, +1.1]** |
+| `both` | -2.0 [-4.7, +0.0] | -5.3 [-9.3, -1.3] | +0.7 [-1.3, +2.7] | **-2.2 [-4.2, -0.4]** |
+
+**Verdicts.**
+- **E1 for `annotate`: met.** The pooled lower bound is -2.2, above the -3 line. English text is not hurt by
+  annotating. My A9 expectation of a lower bound near -4 to -6 was too pessimistic.
+- **E1 for `both`: not met.** The pooled lower bound is -4.2, and the interval excludes 0: `both` costs about 2 points
+  in English (Granite 5, Qwen 2, Ministral 0). The expectation that `both` would sit between -3 and 0 held.
+- E3: wrong-value rates were flat in English (16.5 / 16.7 / 17.0% Qwen; Granite 16.3 / 17.3 / 16.0%; Ministral
+  18.7 / 17.5 / 15.2%), and irrelevance behaviour is identical across arms (15.0, 34.2 and 5.8% wrong calls per model).
+
+**Where the `both` cost comes from (post-hoc, no tasks read).** `both` flags 4.3 to 5.5% of English trials (`off`
+0.7 to 1.0%). In the flagged trials the verify step saw an ambiguous time ("5 o'clock" with no AM/PM) or date
+(12 to 16 per model), or repaired a time or date (7 to 16). A flag is an abstention, and the benchmark gives no
+credit for asking. So most of the English cost is the guard doing what it is designed to do, on English turns where
+no one needs it.
+
+**What this means.** `annotate` is safe to leave on for mixed traffic. `verify` should apply to Hindi/Hinglish
+turns, not English ones. A language gate is the obvious fix; it is not built, and testing it needs a new fresh
+sample because this one is now spent. Until then the honest line is: annotate costs nothing detectable in English,
+and `both` costs about 2 points there in return for fewer wrong values on Hinglish.
