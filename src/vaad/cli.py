@@ -27,7 +27,32 @@ def main(argv: list[str] | None = None) -> int:
     parse.add_argument("text")
     parse.add_argument("--ref-date", default=None, help="YYYY-MM-DD for kal/parso; default today")
 
+    guard = sub.add_parser(
+        "guard", help="what to use, confirm or ask about in a Hindi/Hinglish turn"
+    )
+    guard.add_argument("text")
+    guard.add_argument("--ref-date", default=None, help="YYYY-MM-DD for kal/parso; default today")
+
     args = parser.parse_args(argv)
+    if args.command == "guard":
+        import json
+        from datetime import date
+
+        from vaad.guard import inspect_turn, readback
+
+        turn = inspect_turn(
+            args.text, date.fromisoformat(args.ref_date) if args.ref_date else date.today()
+        )
+        result = {
+            "annotated": turn.annotated,
+            "use": [
+                {"kind": f.kind, "value": f.value} for f in turn.findings if f.status == "sure"
+            ],
+            "confirm": [readback(f) for f in turn.confirm],
+            "ask": turn.question,
+        }
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+        return 0
     if args.command == "parse":
         import json
         from datetime import date
