@@ -1,10 +1,15 @@
 # vaad
 
-A deterministic layer that grounds Hindi and Hinglish spoken values for small local models: numbers
-("dedh hazaar" = 1500), money (lakh, crore), quantities, clock times ("saade aath baje"), durations,
-phone numbers and relative dates ("kal" resolved from tense and the field). It gives each value a span and a
-calibrated confidence, and **asks instead of guessing** when the text is ambiguous (AM or PM, an unmarked
-"kal"). It can run as a library or as an OpenAI-compatible gateway in front of `llama-server`.
+**vaad is the value guard between speech-to-text and your tools for Hindi/Hinglish agents. It never lets a
+wrong amount, time or date execute silently: it is sure, or it asks.** It parses spoken-form values ("dedh
+hazaar" = 1500, "saade aath baje", lakh/crore, quantities, phone numbers, tense-aware "kal"), with a span, a
+calibrated confidence and an audit trail, and works as a library, a CLI, a Pipecat processor
+(`pip install "vaad[pipecat]"`) or an OpenAI-compatible gateway. See [docs/POSITIONING.md](docs/POSITIONING.md).
+
+```sh
+vaad guard "kal saade aath baje dedh lakh rupaye bhej do" --ref-date 2026-11-09
+# use: amount 150000   confirm: "₹1,50,000, sahi hai?"   ask: "'saade aath baje': subah ya shaam?"
+```
 
 ```python
 from datetime import date
