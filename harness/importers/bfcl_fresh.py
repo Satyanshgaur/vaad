@@ -5,6 +5,7 @@ Functions and ground truth are the v4 ones. The sample is random with a fixed se
 without printing any prompt: nobody reads these tasks before the pre-registered run.
 
     python -m harness.importers.bfcl_fresh data/external/gorilla/.../bfcl_eval/data harness/tasks
+    ... --seed 20261112 --out fresh_b     # a second sample, excluding dev, test and the first
 """
 
 from __future__ import annotations
@@ -23,17 +24,19 @@ SAMPLE = {"simple": 50, "multiple": 50, "parallel": 8, "parallel_multiple": 12, 
 
 
 def used_ids(tasks_dir: Path) -> set[str]:
+    """Ids in dev, test and every earlier fresh sample (harness/fresh*/)."""
     ids: set[str] = set()
-    for split in ("dev", "test"):
-        path = tasks_dir / split / "bfcl_en.jsonl"
+    paths = [tasks_dir / s / "bfcl_en.jsonl" for s in ("dev", "test")]
+    paths += sorted(tasks_dir.parent.glob("fresh*/*.jsonl"))
+    for path in paths:
         if path.exists():
             ids |= {t.id.split(":", 1)[1] for t in load_tasks(path)}
     return ids
 
 
-def build(en_dir: Path, tasks_dir: Path) -> list[Task]:
+def build(en_dir: Path, tasks_dir: Path, seed: int = SEED) -> list[Task]:
     skip = used_ids(tasks_dir)
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     out: list[Task] = []
     for category, n in SAMPLE.items():
         rows = _read_jsonl(en_dir / f"BFCL_v4_live_{category}.json")
@@ -71,11 +74,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m harness.importers.bfcl_fresh")
     parser.add_argument("en_dir", type=Path)
     parser.add_argument("tasks_dir", type=Path)
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--out", default="fresh", help="directory next to tasks/ (fresh_b for B)")
     args = parser.parse_args(argv)
-    tasks = build(args.en_dir, args.tasks_dir)
-    out_dir = args.tasks_dir.parent / "fresh"
+    tasks = build(args.en_dir, args.tasks_dir, args.seed)
+    out_dir = args.tasks_dir.parent / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "bfcl_en_fresh.jsonl"
+    path = out_dir / f"bfcl_en_{args.out}.jsonl"
     path.write_text(
         "".join(t.model_dump_json(exclude_none=True) + "\n" for t in tasks), encoding="utf-8"
     )
