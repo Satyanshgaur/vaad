@@ -1,0 +1,3 @@
+{"commit": "main", "ref_date": "2026-10-24", "models": ["qwen"],
+ "phases": [{"prefix": "probe", "tasks": "harness/tasks/dev", "sources": ["bfcl_en"],
+             "arms": ["off", "both"], "limit": 6}]}

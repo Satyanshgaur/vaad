@@ -398,3 +398,49 @@ tasks the modes lost, for diagnosis, is allowed after the numbers are recorded a
 **A9 outcome (2026-11-09, RESULTS R23):** E1 met for `annotate` (pooled -0.4 [-2.2, +1.1]); E1 not met for `both`
 (pooled -2.2 [-4.2, -0.4]). My expectation for `annotate` was too pessimistic; for `both` it held. The fresh set is
 spent.
+
+## A10. The language gate on a second fresh English sample (written 2026-11-12, before any run)
+
+**Why.** R23: `both` costs about 2 points in English, mostly from abstentions (flags) on English times and dates.
+The language gate (`canon.verify_english: false`, default; `vaad.router.langid`) skips verify on turns detected as
+English. Sample A is spent, so the gate is tested on a new sample.
+
+**Data.** `harness/fresh_b/bfcl_en_fresh_b.jsonl`: 136 Gorilla BFCL v4 live tasks (50 simple, 50 multiple, 2 parallel,
+4 parallel-multiple, 30 irrelevance; the parallel pools ran out), seeded random sample (seed 20261112) from tasks
+in neither dev, test nor sample A (0 overlap, checked). Nobody reads these tasks before the run. The detector
+labels 149 of the 150 sample-A tasks English; its false-positive rate on B is not known in advance.
+
+**Run.** Kaggle GPU (the local GPU is busy): Qwen3.5-4B (no-think), Granite 4.0 micro, Ministral 3 3B at Q4_K_M, the
+same GGUF hashes as the local runs (checked in the job), llama.cpp `df9beac`, arms `off` and `both` (gate on),
+4 seeds, temperature 0.7, `canon.ref_date: 2026-10-24`. Both arms run in the same job on the same GPU, so only
+paired differences are used. The GPU differs from the local one; absolute numbers may shift.
+
+**Rules.**
+- **G1 (primary).** Per task, the mean over the three models of (`both` pass^4 minus `off` pass^4). G1 is **met** if the
+  lower bound of its 95% paired-bootstrap CI (10,000 resamples) is >= -3 points.
+- **G2.** Per-model differences with CIs, `both` flag rate, wrong-value rate, and the number of tasks the detector
+  labels non-English (its false positives), reported either way.
+- **G3 (Hinglish retention, descriptive, dev).** On dev `value_heavy` and `bfcl_hinglish` tasks, `both` (gated) minus
+  `off` per model with CIs, to show that the gate did not remove the Hinglish gain. The dev split is not held out;
+  this is a regression check, not a claim.
+
+**My expectation.** The gate removes nearly all English flags, so `both` minus `off` should move toward the
+`annotate` result (about -0.4). I expect a pooled estimate between -1.5 and 0 and a lower bound near -3, i.e.
+roughly a 60% chance that G1 is met. A miss would mean the cost is not just abstentions.
+
+**After the run.** Sample B is then spent. If G1 is not met, no further tuning on B.
+
+## A11. Does a larger model in the same family still need it? (written 2026-11-12, before any run)
+
+**Why.** Every result so far is on 3-4B models. A buyer with a hosted or 7-9B model will ask whether the spoken-value
+gap is a small-model problem. This is a descriptive, controlled comparison, not a claim of significance.
+
+**Run.** Same Kaggle job: Qwen3.5-9B Q4_K_M (`unsloth/Qwen3.5-9B-GGUF`, no-think; its hash is recorded, not
+pre-known) and the Qwen3.5-4B from A10, arms `off`, `annotate`, `both` on the dev `value_heavy` and `bfcl_hinglish`
+tasks (126 tasks), 4 seeds.
+
+**Reported either way.** pass^4 of `off`, `annotate`, `both` for 4B and 9B; the wrong-value rate of `off`; mode minus
+`off` with paired CIs. **Reading rule fixed now:** if the 9B `off` wrong-value rate on value-heavy Hinglish is within
+10 points of the 4B's, I will say the spoken-value gap is not a small-model artifact; if it is under 10% in absolute
+terms, I will say a model this size mostly closes the gap and the guard's remaining value is the audit trail and
+abstention. These are dev tasks; a statement about larger models in general needs a held-out run.

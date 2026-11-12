@@ -33,3 +33,4 @@ harness/sources/
 private/
 harness/reports/**/server.log
 data/calibration/*.txt
+kaggle/build/
