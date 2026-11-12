@@ -38,6 +38,7 @@ _KIND_HINTS = (
     ("money", ("amount", "price", "rupee", "inr", "cost", "fee", "money", "salary", "emi")),
     ("quantity", ("weight", "_kg", "kilo", "gram", "litre", "liter", "quantity", "volume")),
 )
+_UNIT_WORDS = re.compile(r"\b(kg|kilos?|grams?|litres?|liters?|ml|pieces?|packets?)\b")
 _TARGET_UNIT = (("_kg", "kg"), ("kilogram", "kg"), ("_g", "g"), ("litre", "l"), ("liter", "l"),
                 ("_ml", "ml"), ("_km", "km"), ("_cm", "cm"), ("_m", "m"))  # fmt: skip
 
@@ -70,7 +71,10 @@ def field_kind(name: str, schema: dict[str, Any]) -> str:
 
 def _target_unit(name: str, schema: dict[str, Any]) -> str | None:
     text = f"{name} {schema.get('description', '')}".lower()
-    return next((unit for hint, unit in _TARGET_UNIT if hint in text), None)
+    if len(set(_UNIT_WORDS.findall(text))) > 1:
+        return None  # "kg for solids, litre for liquids": the field takes several units
+    units = {unit for hint, unit in _TARGET_UNIT if hint in text}
+    return next(iter(units)) if len(units) == 1 else None
 
 
 def _candidates(
@@ -123,6 +127,11 @@ def check_argument(
     if kind == "other":
         return None
     found = _candidates(kind, name, schema, turn, ref_date)
+    if not found and kind == "money":
+        for n in find_numbers(turn):  # "dedh hazaar" with no rupaye: support, never a repair
+            if n.confidence >= 0.9 and _same(kind, raw, n.value):
+                reason = "a number in the turn equals it; no currency word"
+                return ArgCheck("agree", raw, 0.8, reason, kind, _span(n.canonicalized()))
     if not found:
         return ArgCheck("ungrounded", raw, 0.55, f"nothing in the turn supports this {kind}", kind)
     for c in found:
