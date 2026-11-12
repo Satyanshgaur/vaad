@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-13
+
+Language gate result (RESULTS R25): on a fresh English sample the gated `both` mode costs -1.0 [-2.2, +0.0] pass^4 points,
+inside the pre-registered tolerance; the Hinglish gain is kept. A 9B model has the same spoken-value gap as the 4B (dev).
+
 ### Fixed (verifier)
 - A bare spoken amount with no currency word ("dedh hazaar", "299 ka recharge") now supports the model's value instead of leaving it unverified; it is never used to repair.
 - A field whose description names several units ("kg for solids, litre for liquids") no longer forces one unit on the check.
