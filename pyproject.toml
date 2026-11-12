@@ -64,6 +64,8 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 "harness/importers/typed.py" = ["E501"]  # long scenario tables
 "scripts/analyze_phase4.py" = ["E501"]  # table print lines
 "scripts/analyze_fresh.py" = ["E501"]
+"scripts/analyze_a10.py" = ["E501"]
+"scripts/asr_stress.py" = ["E501"]
 "kaggle/run.py" = ["E501", "SIM115", "RUF100"]  # a script that shells out; long command lines
 
 [tool.ruff.lint.isort]
