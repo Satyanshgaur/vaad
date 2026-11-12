@@ -140,3 +140,14 @@ def test_the_audit_trail_records_every_checked_value_without_text(tmp_path: Path
         assert row["span"] and row["span"][0] < row["span"][1]  # offsets only
     assert "dedh" not in json.dumps(trace)  # the user's words are never stored
     assert trace["canon_version"].count("+lex.") == 1
+
+
+@pytest.mark.integration
+def test_english_turns_are_not_verified_unless_asked(tmp_path: Path) -> None:
+    args = {"weight_kg": 2, "date": "2026-10-25"}
+    with respx.mock:
+        respx.post(URL).mock(return_value=reply(args))
+        quiet = ask(client(tmp_path, "verify"), "send the 2 kg parcel tomorrow", NEUTRAL_DATE_TOOLS)
+    assert quiet.headers["x-vaad-decision"] == "pass" and arguments_of(quiet) == args
+    trace = json.loads((tmp_path / "t.jsonl").read_text(encoding="utf-8"))
+    assert trace["lang"] == "en" and trace["canon_args"] == []

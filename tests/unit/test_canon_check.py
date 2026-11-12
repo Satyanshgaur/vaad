@@ -123,3 +123,11 @@ def test_english_dates_with_of_and_a_trailing_year() -> None:
     assert [(d.value, d.confidence) for d in of] == [("2024-06-09", 0.95)]
     trailing = find_dates("from May 2nd to May 4th 2025", REF)
     assert trailing[-1].value == "2025-05-04" and trailing[-1].confidence == 0.95
+
+
+@pytest.mark.unit
+def test_an_obligation_with_the_infinitive_points_to_the_future() -> None:
+    from vaad.canon.dates import find_dates
+
+    found = find_dates("EMI parso tak bharni hai", REF)
+    assert found and found[0].value == "2026-10-26" and found[0].confidence >= 0.9

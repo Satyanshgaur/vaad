@@ -17,8 +17,9 @@ from vaad.canon.version import canon_version
 from vaad.config import CanonSettings, GrammarSettings
 from vaad.grammar.tighten import TightenOptions, tighten
 from vaad.grammar.validate import validate_call
+from vaad.router.langid import detect
 from vaad.server.backend import BackendClient, BackendResponse
-from vaad.types import Decision, Trace
+from vaad.types import Decision, Lang, Trace
 
 
 @dataclass(slots=True)
@@ -244,6 +245,9 @@ async def run_tool_pipeline(
     ref = canon.ref_date or date.today()
     turn = _last_user_text(payload["messages"])
     messages = payload["messages"]
+    if canon.mode != "off" and turn:
+        language = detect(turn)
+        trace.lang, trace.lang_confidence = language.lang, language.confidence
     if canon.mode in ("annotate", "both"):
         messages = annotated_messages(messages, ref)
 
@@ -258,6 +262,8 @@ async def run_tool_pipeline(
 
     def verify(reply: BackendResponse) -> tuple[BackendResponse, list[str], list[str]]:
         if canon.mode not in ("verify", "both") or not turn:
+            return reply, [], []
+        if not canon.verify_english and trace.lang is Lang.EN:
             return reply, [], []
         start = time.perf_counter()
         out = canon_pass(reply, tools, turn, canon, ref, trace)

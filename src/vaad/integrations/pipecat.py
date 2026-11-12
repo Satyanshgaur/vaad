@@ -15,6 +15,8 @@ from pipecat.frames.frames import Frame, TranscriptionFrame, TTSSpeakFrame
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
 from vaad.guard import inspect_turn, readback
+from vaad.router.langid import detect
+from vaad.types import Lang
 
 
 class VaadValueGuard(FrameProcessor):
@@ -23,6 +25,7 @@ class VaadValueGuard(FrameProcessor):
     ``on_ambiguous``: ``"hint"`` (default) appends a note so the LLM asks; ``"ask"`` speaks the
     clarifying question itself and holds the transcript back. ``confirm_high_value`` appends a
     read-back note for sure amounts and phone numbers so the LLM confirms before acting.
+    English turns pass through untouched unless ``skip_english=False``.
     """
 
     def __init__(
@@ -30,6 +33,7 @@ class VaadValueGuard(FrameProcessor):
         ref_date: Callable[[], date] = date.today,
         on_ambiguous: str = "hint",
         confirm_high_value: bool = True,
+        skip_english: bool = True,
         **kwargs: object,
     ) -> None:
         super().__init__(**kwargs)  # type: ignore[arg-type]
@@ -38,10 +42,14 @@ class VaadValueGuard(FrameProcessor):
         self._ref_date = ref_date
         self._on_ambiguous = on_ambiguous
         self._confirm = confirm_high_value
+        self._skip_english = skip_english
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
         if not isinstance(frame, TranscriptionFrame):
+            await self.push_frame(frame, direction)
+            return
+        if self._skip_english and detect(frame.text).lang is Lang.EN:
             await self.push_frame(frame, direction)
             return
         report = inspect_turn(frame.text, self._ref_date())
