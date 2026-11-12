@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -72,7 +73,9 @@ def setup() -> None:
     sh(
         f"git clone -q https://github.com/Satyanshgaur/vaad {SRC} && git -C {SRC} checkout -q {JOB['commit']}"
     )
-    sh(f"cd {SRC} && pip install -q -e . httpx pyyaml huggingface_hub")
+    sh(
+        f"cd {SRC} && pip install -q -e . httpx pyyaml jsonschema huggingface_hub indic-transliteration"
+    )
     sh(
         f"git clone -q https://github.com/ggml-org/llama.cpp {LLAMA} && git -C {LLAMA} checkout -q {JOB.get('llama_cpp', 'df9beac')}"
     )
@@ -97,7 +100,15 @@ def fetch(key: str) -> Path:
     from huggingface_hub import hf_hub_download
 
     name, repo, filename, _, want = MODEL_SPECS[key]
-    path = Path(hf_hub_download(repo, filename, local_dir=MODELS / name))
+    for attempt in range(6):  # the CDN returns transient 500s
+        try:
+            path = Path(hf_hub_download(repo, filename, local_dir=MODELS / name))
+            break
+        except Exception as error:
+            print(f"download failed ({attempt + 1}/6): {str(error)[:120]}", flush=True)
+            time.sleep(15 * (attempt + 1))
+    else:
+        raise RuntimeError(f"could not download {repo}/{filename}")
     got = sha256(path)
     print(f"{name}: sha256 {'MATCH' if got == want else 'DIFFERS'} {got}", flush=True)
     (OUT / "model-hashes.txt").open("a").write(
@@ -155,12 +166,15 @@ def run_arm(key: str, arm: str, phase: dict) -> None:
                 break
             print(f"harness failed (attempt {attempt + 1}); retrying", flush=True)
             time.sleep(10)
+        else:
+            raise RuntimeError(f"harness failed 5 times: {out.name}")
     finally:
         gateway.terminate()
         gateway.wait()
 
 
 def main() -> None:
+    os.environ["HF_HUB_DISABLE_XET"] = "1"  # plain HTTP download; the Xet path failed with 500s
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "job.json").write_text(json.dumps(JOB, indent=2))
     setup()
@@ -174,6 +188,8 @@ def main() -> None:
         try:
             wait_http("http://127.0.0.1:8080/health", 600)
             for phase in JOB["phases"]:
+                if key not in phase.get("models", JOB["models"]):
+                    continue
                 for arm in phase["arms"]:
                     run_arm(key, arm, phase)
                     print(
