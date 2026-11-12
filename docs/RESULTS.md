@@ -837,3 +837,42 @@ no one needs it.
 turns, not English ones. A language gate is the obvious fix; it is not built, and testing it needs a new fresh
 sample because this one is now spent. Until then the honest line is: annotate costs nothing detectable in English,
 and `both` costs about 2 points there in return for fewer wrong values on Hinglish.
+
+
+## R24. Simulated-ASR stress test of the verifier (dev, CPU only, 2026-11-12)
+
+**What it is.** `scripts/asr_stress.py` takes the dev value-heavy Hinglish tasks that have a checkable value field
+(21 of 23), corrupts each turn the way ASR output tends to be (spelling noise, dropped words, fillers and repeats,
+merged words, numbers written as digits, and a combination), and asks the verifier's `check_argument` what it does
+with the **correct** gold value, 40 random corruptions per task. This is **simulated** text, not recorded speech; it
+says nothing about real ASR error distributions (that is v2) and uses dev tasks, so it is a failure-mode check, not a
+benchmark.
+
+**Outcomes per value field:** survives (agree) / kept (nothing in the turn supports or contradicts it; the gateway
+keeps the value) / flagged (ambiguous; the gateway asks) / **corrupted** (the verifier would overwrite a correct value
+at confidence >= 0.9).
+
+**It found a bug first.** On *clean* text only 71% of correct values survived and 29% were "kept (unsupported)":
+amounts without a currency word ("dedh hazaar", "299 ka recharge") gave the verifier nothing to compare, and a quantity
+field described as "kg for solids, litre for liquids" forced the wrong unit. Both were fixed (PR 56; support only,
+never a repair).
+
+| corruption | survives before -> after | kept after | flagged after | corrupted (after) |
+|---|---|---|---|---|
+| clean (41 fields) | 71.4% -> **100.0%** | 0.0% | 0.0% | 0.0% |
+| spelling noise | 56.8% -> 80.1% | 15.5% | 1.7% | 2.6% [1.2, 4.2] |
+| dropped words | 59.3% -> 83.9% | 13.8% | 0.6% | 1.7% [0.4, 3.3] |
+| fillers and repeats | 62.8% -> 89.2% | 7.5% | 1.4% | 2.0% [0.5, 3.8] |
+| merged words | 59.8% -> 83.6% | 13.7% | 1.3% | 1.4% [0.1, 3.3] |
+| numbers as digits (41 fields) | 69.0% -> 97.6% | 0.0% | 0.0% | 2.4% [0.0, 7.1] |
+| combined | 45.8% -> 66.8% | 27.9% | 1.9% | 3.5% [1.4, 6.0] |
+
+(1,640 field checks per random corruption; 95% CI over tasks.) The fix changes only the "kept" and "survives" columns;
+the corrupted column is identical before and after. The fix was made looking at dev tasks, so its effect on held-out
+data still needs a fresh run.
+
+**Reading it.** Under every corruption the verifier overwrote a correct value 1 to 4% of the time and mostly fell back
+to "no support" (7 to 28%) instead of guessing, which is the intended failure direction. Real ASR errors are
+correlated (a misheard digit changes the value itself) and will be harder; a corrupted-value rate of a few percent
+on simulated noise is a floor for the audio work, not a forecast. Unmarked amounts are never repaired, so a misheard
+"paanch sau" read as 50000 by the model is caught only where a currency word or annotation supports the right value.

@@ -148,6 +148,8 @@ def main(draws: int = 40) -> None:
             shares = []
             for runs in per_task.values():
                 flat = [o for run in runs for o in run]
+                if not flat:
+                    continue  # tasks with no checkable value field
                 shares.append(flat.count(label) / max(len(flat), 1))
             m, lo, hi = bootstrap_ci(shares)
             cells.append(f"{100 * m:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]")
