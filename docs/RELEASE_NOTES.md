@@ -1,7 +1,16 @@
-# vaad 1.0.0
+# vaad 1.1.0
 
 A deterministic Hindi/Hinglish spoken-value layer for small local models, as a Python library, a CLI and an
 OpenAI-compatible gateway. **Text only.** Audio is v2.
+
+## New in 1.1
+
+- **Language gate:** verification skips English turns by default (`canon.verify_english: false`). On a fresh English
+  sample, `both` minus `off` is -1.0 [-2.2, +0.0] pass^4 points (pre-registered tolerance -3; RESULTS R25).
+- **Guard** (`vaad guard`): reads back amounts, times, dates, phones and bare numbers of 100+ in Hinglish, or asks.
+- **LiveKit mixin** (`pip install "vaad[livekit]"`) beside the Pipecat processor.
+- Verifier fixes: bare spoken amounts support the model's value; multi-unit fields no longer force one unit.
+- A 9B model (Qwen3.5-9B) has the same wrong-value rate on value-heavy Hinglish as the 4B (59.8% vs 55.4%, dev).
 
 ## What it does
 
@@ -35,7 +44,7 @@ OpenAI-compatible gateway. **Text only.** Audio is v2.
 ## Install
 
 ```sh
-pip install vaad-1.0.0-py3-none-any.whl     # from the release assets
+pip install vaad
 vaad parse "kal saade aath baje dedh hazaar rupaye" --ref-date 2026-11-05
 ```
 
