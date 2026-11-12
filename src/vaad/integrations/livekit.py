@@ -15,6 +15,8 @@ from typing import Any
 from livekit.agents import StopResponse, llm
 
 from vaad.guard import inspect_turn, readback
+from vaad.router.langid import detect
+from vaad.types import Lang
 
 
 class VaadValueGuard:
@@ -27,12 +29,16 @@ class VaadValueGuard:
 
     vaad_on_ambiguous: str = "hint"
     vaad_confirm_high_value: bool = True
+    vaad_skip_english: bool = True  # English turns pass through untouched
     vaad_ref_date: Callable[[], date] = staticmethod(date.today)  # type: ignore[assignment]
 
     async def on_user_turn_completed(
         self, turn_ctx: llm.ChatContext, new_message: llm.ChatMessage
     ) -> None:
-        report = inspect_turn(new_message.text_content or "", self.vaad_ref_date())
+        text_in = new_message.text_content or ""
+        if self.vaad_skip_english and detect(text_in).lang is Lang.EN:
+            return
+        report = inspect_turn(text_in, self.vaad_ref_date())
         if report.ask and self.vaad_on_ambiguous == "ask":
             session: Any = self.session  # type: ignore[attr-defined]
             session.say(report.question or "")

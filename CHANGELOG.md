@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- Language gate: verify (and the Pipecat/LiveKit guards) skip English turns by default (`canon.verify_english: false`).
+  `vaad.router.langid.detect`: Devanagari, Hinglish marker words, or English; 187/188 dev, 245/251 test.
+- Future-tense cues for obligations ("bharni hai", "dena hai", "lena hai"): fewer needless "kaun si tarikh?".
+
 Fresh English check (RESULTS R23): `annotate` pooled -0.4 [-2.2, +1.1] (met); `both` -2.2 [-4.2, -0.4] (not met).
 
 ### Fixed

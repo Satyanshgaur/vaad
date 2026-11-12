@@ -49,3 +49,9 @@ def test_an_ambiguous_time_adds_a_hint_or_asks() -> None:
     with pytest.raises(StopResponse):
         _turn(agent, "paanch baje call karna")
     assert agent.session.said and "subah ya shaam" in agent.session.said[0]
+
+
+@pytest.mark.unit
+def test_english_turns_pass_through_untouched() -> None:
+    text = "please set an alarm for 5 o'clock"
+    assert (_turn(_Agent(), text).text_content or "") == text

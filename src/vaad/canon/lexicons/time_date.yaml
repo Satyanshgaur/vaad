@@ -68,7 +68,11 @@ future_cues:
    करूँगा, करूंगा, करूँगी, करूंगी, करेंगे, करेगा, करेगी, जाऊँगा, जाऊंगा, जाएगा, जाएगी, आएगा,
    आएगी, मिलेगा, मिलेगी, चाहिए, करना, जाना, भेजना, लगाओ, लगाना, लगाएं, करो, कीजिए, कीजिये,
    बताओ, बताइए, भेजो, भेजिए, दिखाओ, दिखाइए, याद, लगा, जोड़ें, जोड़ो, बनाओ, बुक, शेड्यूल, चलाओ,
-   खोलो, बजाओ, जगा, जगाओ, रखो, डालो]
+   खोलो, बजाओ, जगा, जगाओ, रखो, डालो,
+   bharni, bharna, bharo, bharein, dena, deni, dene, dijiye, dijie, lena, leni, lene, karni,
+   karne, bhejni, bhejne, chukana, chukani, chukane, mangwana, mangwao, rakhna, rakhni,
+   भरनी, भरना, भरो, भरें, देना, देनी, देने, दीजिए, दीजिये, लेना, लेनी, लेने, करनी, करने,
+   भेजनी, भेजने, चुकाना, चुकानी, चुकाने, मंगवाना, मंगवाओ, रखना, रखनी]
 # Words in a tool field's name or description that fix the direction of a date.
 field_future: [deliver, delivery, due, deadline, appointment, remind, reminder, schedule, book,
                booking, departure, depart, pickup, expiry, expire, renew, upcoming, alarm, event]

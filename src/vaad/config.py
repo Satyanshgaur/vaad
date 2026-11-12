@@ -48,6 +48,8 @@ class CanonSettings(BaseModel):
     mode: Literal["off", "annotate", "verify", "both"] = "off"
     ref_date: date | None = None  # today when None; fixed in evaluations
     ungrounded: Literal["ignore", "flag"] = "ignore"  # a typed value with no support in the turn
+    # verify/ask only on Hindi/Hinglish turns: English turns pass untouched (RESULTS R23)
+    verify_english: bool = False
 
     @field_validator("mode", mode="before")
     @classmethod
