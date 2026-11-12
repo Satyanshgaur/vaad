@@ -131,3 +131,21 @@ def test_an_obligation_with_the_infinitive_points_to_the_future() -> None:
 
     found = find_dates("EMI parso tak bharni hai", REF)
     assert found and found[0].value == "2026-10-26" and found[0].confidence >= 0.9
+
+
+@pytest.mark.unit
+def test_a_bare_spoken_amount_supports_the_models_value_but_never_repairs_it() -> None:
+    same = check_argument("amount_inr", AMOUNT, 1500, "9812345670 ko dedh hazaar bhej do", REF)
+    assert same is not None and same.status == "agree"
+    other = check_argument("amount_inr", AMOUNT, 150, "9812345670 ko dedh hazaar bhej do", REF)
+    assert other is not None and other.status == "ungrounded"  # unmarked: we do not overwrite
+
+
+@pytest.mark.unit
+def test_a_field_that_takes_several_units_does_not_force_one() -> None:
+    many = {
+        "type": "number",
+        "description": "Use kg for solids, litre for liquids, piece for items",
+    }
+    got = check_argument("quantity", many, 2, "do kilo cheeni bhej do", REF)
+    assert got is not None and got.status == "agree"

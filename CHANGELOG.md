@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed (verifier)
+- A bare spoken amount with no currency word ("dedh hazaar", "299 ka recharge") now supports the model's value instead of leaving it unverified; it is never used to repair.
+- A field whose description names several units ("kg for solids, litre for liquids") no longer forces one unit on the check.
+
 ### Added
 - Language gate: verify (and the Pipecat/LiveKit guards) skip English turns by default (`canon.verify_english: false`).
   `vaad.router.langid.detect`: Devanagari, Hinglish marker words, or English; 187/188 dev, 245/251 test.
