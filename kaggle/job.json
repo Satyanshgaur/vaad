@@ -1,3 +1,41 @@
-{"commit": "main", "ref_date": "2026-10-24", "models": ["qwen"],
- "phases": [{"prefix": "probe", "tasks": "harness/tasks/dev", "sources": ["bfcl_en"],
-             "arms": ["off", "both"], "limit": 6}]}
+{
+ "commit": "57e14cc",
+ "ref_date": "2026-10-24",
+ "models": [
+  "qwen",
+  "granite",
+  "ministral",
+  "qwen9"
+ ],
+ "phases": [
+  {
+   "prefix": "a10",
+   "tasks": "harness/fresh_b",
+   "sources": [
+    "bfcl_en"
+   ],
+   "arms": [
+    "off",
+    "both"
+   ],
+   "models": [
+    "qwen",
+    "granite",
+    "ministral"
+   ]
+  },
+  {
+   "prefix": "g3",
+   "tasks": "harness/tasks/dev",
+   "sources": [
+    "value_heavy",
+    "bfcl_hinglish"
+   ],
+   "arms": [
+    "off",
+    "annotate",
+    "both"
+   ]
+  }
+ ]
+}
