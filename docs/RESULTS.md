@@ -876,3 +876,32 @@ to "no support" (7 to 28%) instead of guessing, which is the intended failure di
 correlated (a misheard digit changes the value itself) and will be harder; a corrupted-value rate of a few percent
 on simulated noise is a floor for the audio work, not a forecast. Unmarked amounts are never repaired, so a misheard
 "paanch sau" read as 50000 by the model is caught only where a currency word or annotation supports the right value.
+
+## R25. The language gate on fresh sample B, and a 9B model (A10/A11, 2026-11-12)
+
+Run as one Kaggle job (T4, commit 57e14cc, model hashes match harness/models.yaml for the 3 pinned models; the 9B hash
+is recorded only). Compare arms within this job only; the GPU differs from the local RTX 3050 used elsewhere. The job
+predates the PR #56 verifier fix, so the fix is not measured here.
+
+**A10, fresh English B (136 tasks, 4 seeds, pass^4).** `both` with the language gate minus `off`:
+
+| model | both - off | wrong-value off / both |
+|---|---|---|
+| qwen3.5-4b | -0.7 [-2.2, +0.0] | 14.9% / 15.1% |
+| granite-4.0-micro | -1.5 [-3.7, +0.0] | 17.3% / 18.8% |
+| ministral-3-3b | -0.7 [-2.2, +0.0] | 12.9% / 13.6% |
+| pooled | -1.0 [-2.2, +0.0] | |
+
+**G1 met** (lower bound -2.2 vs the -3 limit). This was better than my ~60% expectation implied for the bound.
+Compare A9, where ungated `both` was -2.2 [-4.2, -0.4] and not met. English still costs a little (point estimates are
+all negative, granite's wrong-value rate rises 1.5 points), so the claim is "within the pre-set tolerance", not "free".
+
+**G3, dev Hinglish retention (descriptive).** `both` minus `off` on value-heavy Hinglish (n=23): +56.5, +60.9, +56.5
+(4B, granite, ministral), all lower bounds above +30. On BFCL Hinglish (n=57) the effect is about zero
+(-1.8 to +3.5, CIs span 0), as before. The gate did not remove the gain where the gain exists.
+
+**A11, 9B vs 4B (dev, descriptive).** Value-heavy Hinglish, `off` pass^4 26.1 (9B) vs 21.7 (4B); `off` wrong-value
+59.8% vs 55.4%. With the guard: +60.9 [+39.1, +78.3] for 9B. Under the pre-written rule (within 10 points), **the
+spoken-value gap is not a small-model artifact** on these tasks, and a 9B model does not come near the 10% bar. On all
+126 dev tasks the 9B gain is +16.7 [+9.5, +24.6] vs +20.6 for the 4B. Caveats: one model family, dev tasks the
+normalizer was developed against, 23 Hinglish value-heavy tasks; larger or hosted models are untested.

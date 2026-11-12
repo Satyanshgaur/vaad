@@ -444,3 +444,10 @@ tasks (126 tasks), 4 seeds.
 10 points of the 4B's, I will say the spoken-value gap is not a small-model artifact; if it is under 10% in absolute
 terms, I will say a model this size mostly closes the gap and the guard's remaining value is the audit trail and
 abstention. These are dev tasks; a statement about larger models in general needs a held-out run.
+
+**A10 outcome (2026-11-12).** G1 met: pooled `both` (gated) minus `off` = -1.0 [-2.2, +0.0] pass^4 points, n=136, lower
+bound above -3. G2: per model -0.7, -1.5, -0.7, every upper bound +0.0; flagged rate 0.4% / 0% / 0%. G3 reported in
+R25. Sample B is spent. Run on a Kaggle T4 at commit 57e14cc (before the PR #56 verifier fix).
+
+**A11 outcome (2026-11-12).** 9B `off` wrong-value on value-heavy Hinglish 59.8% vs 4B 55.4%, a 4.4-point difference,
+inside the 10-point rule: the gap is not a small-model artifact on these dev tasks. The 9B figure is not under 10%.
