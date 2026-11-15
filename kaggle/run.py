@@ -71,7 +71,7 @@ def sha256(path: Path) -> str:
 def setup() -> None:
     sh("nvidia-smi; nproc; free -g | head -2; df -h /tmp | tail -1")
     sh(
-        f"git clone -q https://github.com/Satyanshgaur/vaad {SRC} && git -C {SRC} checkout -q {JOB['commit']}"
+        f"git clone -q https://codeberg.org/Satyanshgaur/vaad {SRC} && git -C {SRC} checkout -q {JOB['commit']}"
     )
     sh(
         f"cd {SRC} && pip install -q -e . httpx pyyaml jsonschema huggingface_hub indic-transliteration"

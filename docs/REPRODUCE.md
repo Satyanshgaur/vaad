@@ -14,7 +14,7 @@
 ## 1. Code and checks
 
 ```sh
-git clone https://github.com/Satyanshgaur/vaad && cd vaad
+git clone https://codeberg.org/Satyanshgaur/vaad && cd vaad
 uv sync --locked
 uv run ruff check . && uv run ruff format --check .      # gate 1
 uv run mypy                                              # gate 2

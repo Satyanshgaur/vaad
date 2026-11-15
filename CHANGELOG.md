@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The project moved from GitHub to Codeberg (https://codeberg.org/Satyanshgaur/vaad). Clone URLs in `docs/REPRODUCE.md` and `kaggle/run.py` and the private-split repo in `scripts/private_sync.sh` now point there. The `.github/workflows/` files are kept but have no runner on Codeberg yet.
+
 ## [1.1.0] - 2026-11-13
 
 Language gate result (RESULTS R25): on a fresh English sample the gated `both` mode costs -1.0 [-2.2, +0.0] pass^4 points,
