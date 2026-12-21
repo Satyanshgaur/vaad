@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "vaad: Hindi/Hinglish tool calls for open models"
+type: software
+authors:
+  - family-names: Gaur
+    given-names: Satyansh
+    email: satyanshgaur0@gmail.com
+    website: "https://satyansh.indevs.in"
+repository-code: "https://github.com/Satyanshgaur/vaad"
+url: "https://satyansh.indevs.in/projects"
+abstract: "A value guard between speech-to-text and agent tools for Hindi and Hinglish, shipped as a library, CLI, Pipecat processor, LiveKit Agents mixin and OpenAI-compatible gateway."
+keywords:
+  - hindi
+  - hinglish
+  - tool-calling
+  - speech-to-text
+  - llm
+  - agents
+license: Apache-2.0
