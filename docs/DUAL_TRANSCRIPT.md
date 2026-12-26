@@ -56,9 +56,11 @@ the slower of the two plus vaad's comparison (parsers run in well under 1 ms at 
 ## Planned interface (not built)
 
 ```python
-from vaad.guard import cross_check   # planned
+from vaad.guard import cross_check  # planned
 
-cross_check(verbatim="kal dedh hazaar bhej do", normalized="kal 1000 bhej do", ref_date=date(2026, 12, 26))
+cross_check(
+    verbatim="kal dedh hazaar bhej do", normalized="kal 1000 bhej do", ref_date=date(2026, 12, 26)
+)
 # [CrossFinding(kind="amount", verbatim_value=1500, normalized_value=1000, status="disagree",
 #               action="ask", say="₹1,500, sahi hai?")]
 ```
