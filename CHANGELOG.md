@@ -5,7 +5,11 @@ All notable changes to this project are documented here. Versions follow SemVer.
 ## [Unreleased]
 
 ### Changed
-- The project moved from GitHub to Codeberg (https://codeberg.org/Satyanshgaur/vaad). Clone URLs in `docs/REPRODUCE.md` and `kaggle/run.py` and the private-split repo in `scripts/private_sync.sh` now point there. The `.github/workflows/` files are kept but have no runner on Codeberg yet.
+- Development is back on GitHub (https://github.com/Satyanshgaur/vaad), which is fully restored; the Codeberg move (2026-11-15) is reverted. Clone URLs in `docs/REPRODUCE.md` and `kaggle/run.py` and the private-split repo in `scripts/private_sync.sh` point to GitHub again, and the `.github/workflows/` CI runs on every PR.
+- `.gitignore` keeps per-trial outputs of the test-split (`p4-*`) and held-out human-typed (`h10-*`) runs (`results.jsonl`, `gateway-trace.jsonl`) out of the public repo; their `summary.json` stays committed.
+
+### Added
+- `CITATION.cff`.
 
 ## [1.1.0] - 2026-11-13
 

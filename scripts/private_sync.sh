@@ -3,7 +3,7 @@
 #   scripts/private_sync.sh pull   # private repo -> working tree
 #   scripts/private_sync.sh push   # working tree -> private repo (commit + push)
 set -euo pipefail
-REPO="${VAAD_PRIVATE_REPO:-https://codeberg.org/Satyanshgaur/vaad-private.git}"
+REPO="${VAAD_PRIVATE_REPO:-git@github.com:Satyanshgaur/vaad-private.git}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 priv="$root/private"
 [ -d "$priv/.git" ] || git clone -q "$REPO" "$priv"

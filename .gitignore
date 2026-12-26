@@ -34,3 +34,9 @@ private/
 harness/reports/**/server.log
 data/calibration/*.txt
 kaggle/build/
+
+# Per-trial outputs of test-split and held-out (h10) runs carry model arguments on hidden tasks; only summary.json is public.
+harness/reports/p4-*/results.jsonl
+harness/reports/h10-*/results.jsonl
+harness/reports/h10-*/gateway-trace.jsonl
+harness/reports/p4-*/gateway-trace.jsonl
