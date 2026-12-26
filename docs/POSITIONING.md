@@ -61,10 +61,15 @@ grouping), `vaad guard "<text>"`, the Pipecat processor `vaad.integrations.pipec
 ## Next 30 days (no recordings needed)
 
 1. Build the language gate for verify/ask and test it on a new fresh English sample (diagnosis done, R22-R23).
-2. Measure one 7-9B local model for the "do bigger models need it?" question.
+   **Done** (R25: -1.0 [-2.2, +0.0], within tolerance).
+2. Measure one 7-9B local model for the "do bigger models need it?" question. **Done** (R25: the 9B has the same gap).
 3. A visible demo: a Hindi payment where the unguarded agent wires the wrong amount and the guarded one confirms.
-4. Offer the Pipecat plugin to three Indian voice-agent builders for a measured before/after.
-5. Reviewer pass on the lexicons (REVIEWER_NEEDS R3) so the claim "native-reviewed" becomes true.
+   **Partly:** `examples/demo_payment.py` compares the bare model with the guard's output; an end-to-end run is still to do.
+4. Offer the Pipecat plugin to three Indian voice-agent builders for a measured before/after. **Not started.**
+5. Reviewer pass on the lexicons (REVIEWER_NEEDS R3) so the claim "native-reviewed" becomes true. **Not started.**
+
+Superseded by the 2026-12-26 plan in PLAN.md (audio first, with the dual-transcript cross-check as the voice pitch:
+"vaad turns your ASR's number formatting into a second opinion, and asks when the two disagree").
 
 ## Pricing stance
 

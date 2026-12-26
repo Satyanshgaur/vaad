@@ -84,6 +84,10 @@ Metrics (pre-registered before running): value survives ASR (parser finds the go
 final tool-call correct (pass^k) with and without the normalizer; wrong-value rate; ask rate on ambiguous
 rows. Reported per ASR system, since vendors differ.
 
+Each utterance goes through every ASR in **both** output modes where the engine has them (verbatim words and
+normalized digits), so the same recordings also test the dual-transcript cross-check (DUAL_TRANSCRIPT.md): agreement
+rate, accuracy when the modes agree, and how many wrong normalized values the disagreement catches.
+
 ## 7. Consent and privacy
 
 - Each speaker agrees in writing that recordings are used for this evaluation. Say whether audio may be

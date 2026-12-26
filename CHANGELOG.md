@@ -10,6 +10,7 @@ All notable changes to this project are documented here. Versions follow SemVer.
 
 ### Added
 - `CITATION.cff`.
+- `docs/DUAL_TRANSCRIPT.md`: design for the voice guard, comparing the ASR's verbatim and digit transcripts and asking when they disagree (planned, not built). PLAN, PRODUCT, POSITIONING, AUDIO_SPEC and DECISIONS updated with the 2026-12-26 plan.
 
 ## [1.1.0] - 2026-11-13
 
