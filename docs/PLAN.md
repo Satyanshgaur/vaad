@@ -353,6 +353,33 @@ models above 4B; quants below Q3.
 - [ ] Which strong tier for the demo?
 
 
+## Plan (2026-12-26): back on GitHub, audio decides
+
+Status on 2026-12-26: v1.1.0 on PyPI, 572 tests pass, no commits from 2026-11-15 to 2026-12-26. Development is back
+on GitHub (restored in full; the Codeberg move is reverted). Every native-review sheet in `private/review/` is
+still empty, and of the four inputs to the revised plan's decision gate only the 9B model is measured (R25).
+Feature work pauses until the evidence below exists. Forcing function: Interspeech 2027 (paper deadline about
+2027-02-09/10; confirm on the official call), which fits a result on speech. Fallbacks: LangCode @ NAACL 2027
+(2027-02-05) and SLT-Eval @ COLING 2027 (2027-01-22).
+
+- [x] Move development back to GitHub; CI runs on every PR again (PR 61).
+- [ ] **Hosted models** on value-heavy Hinglish (dev): one or two hosted frontier models and one Indian model
+      (Sarvam). Pre-register first. If they pass, the market is on-prem and small models; if they fail, that is the
+      headline.
+- [ ] **Audio, step 0 (no recordings):** mine IndicVoices/Kathbath reference transcripts that contain a value; run an
+      open ITN over them and count disagreements with vaad's parse (DUAL_TRANSCRIPT.md, scoping only).
+- [ ] **Audio, step 1:** about 120 recordings from 3-5 speakers (AUDIO_SPEC.md), through Sarvam (current model,
+      transcribe and verbatim), one open model (IndicConformer or Whisper) and one more engine, in both output modes.
+      Pre-register the metrics and the dual-transcript adoption rule in PREREG.md first.
+- [ ] **Build `cross_check`** (DUAL_TRANSCRIPT.md) and the optional second transcript in the Pipecat and LiveKit
+      guards, frozen before the held-out audio is scored.
+- [ ] **Native review:** REVIEWER_NEEDS R3 (lexicon) and R4 (independent writers) first, then R1, R2, R5, R6.
+- [ ] **End-to-end demo:** the same agent with and without the guard, including the ask-and-answer loop.
+- [ ] **Paper:** cite VoiceAgentBench (arXiv 2510.07978) and the BFCL-Hi paper (arXiv 2508.19831); arXiv preprint,
+      then the venue above. The author reviews every artifact before it is published.
+- [ ] **Outreach** after the audio result: Bolna, the VoicERA/Bhashini open stack (pluggable components), the
+      Pipecat and LiveKit communities.
+
 ## Audio is v2 (decided 2026-11-05)
 
 Recordings are hard to arrange, so voice evaluation moves to v2. The requirements are written in

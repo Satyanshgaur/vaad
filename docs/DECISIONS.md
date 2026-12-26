@@ -96,6 +96,16 @@ reviewer asks "why did you...", the answer should be here.
   PRODUCT.md. The ASR engines' own number normalization is the main threat to the voice pitch and
   is tested first. Decision gates were written before the data exists.
 
+- **Back to GitHub** (2026-12-26): the GitHub account is fully restored, so development, CI and releases return
+  there and the Codeberg move of 2026-11-15 is reverted (PR 61).
+- **Voice design: the dual-transcript cross-check** (2026-12-26, DUAL_TRANSCRIPT.md). ASR engines that write numbers
+  as digits make a wrong conversion look certain. Comparing the verbatim and the normalized transcript gives a doubt
+  signal that neither has alone, and turns the ASR's ITN into a second opinion instead of a competitor. It cannot
+  catch misheard audio, so read-back stays on for high-value amounts. Planned, not built; measured with the audio
+  work, adoption rule pre-registered before the run.
+- **Evidence before features** (2026-12-26): no new features until the hosted-model check, the audio test and the
+  native reviews are done; the decision gate in the revised plan needs them.
+
 ## Process
 
 - One change per PR with a conventional-commit title; squash-free merge commits.

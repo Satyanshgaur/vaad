@@ -92,6 +92,10 @@ Steps, in order:
    fractions, times and tense-dependent dates well, the voice pitch narrows to open-source/on-device
    ASR, verbatim-mode compliance logs, and the verification/abstention guarantee. If not, it is a
    strong pitch. Needs: a Sarvam key and 3-5 speakers.
+1b. **Dual-transcript cross-check (added 2026-12-26, DUAL_TRANSCRIPT.md).** Ask the ASR for both the verbatim
+   and the normalized (digit) transcript, compare the values they imply, and ask when they disagree. This turns the
+   ASR's own ITN from a threat into a second opinion: an ITN error that would reach the LLM as a clean, wrong digit
+   becomes a question. It catches normalization errors, not misheard audio. Measured on the same recordings as step 1.
 2. **Make the speakers the independent test authors.** Native speakers who never saw our lexicons
    say each request in their own words; gold values come from them. This solves the shared-author
    problem and produces the voice benchmark in one go.
